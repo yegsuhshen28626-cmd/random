@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>심야기록보관소</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffffff">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@400;800&family=Nanum+Gothic+Coding&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#ffffff;--card:#f4f4f4;--ink:#111111;--mute:#7a7670;--line:#dcd9d3;--ac:#111111;--red:#b3141b;--mine:#111111;--mineInk:#ffffff;--vig:transparent;--bub:#eceef1;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bub:#26282b;--bg:#0a0a0a;--card:#151515;--ink:#ececec;--mute:#8a8a8a;--line:#2a2a2a;--ac:#ececec;--red:#e0353b;--mine:#ececec;--mineInk:#0a0a0a;--vig:rgba(0,0,0,.75);color-scheme:dark}}
+:root[data-theme="dark"]{--bub:#26282b;--bg:#0a0a0a;--card:#151515;--ink:#ececec;--mute:#8a8a8a;--line:#2a2a2a;--ac:#ececec;--red:#e0353b;--mine:#ececec;--mineInk:#0a0a0a;--vig:rgba(0,0,0,.75);color-scheme:dark}
+html,body{height:100%;margin:0;background:var(--bg)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,var(--vig));z-index:5}
+@keyframes fl{0%,92%,100%{opacity:1}93%{opacity:.35}94%{opacity:1}96%{opacity:.6}97%{opacity:1}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ac);margin-right:6px;vertical-align:middle;animation:pulse 1.6s infinite;box-shadow:0 0 6px var(--ac)}
+body{background:var(--bg);color:var(--ink);font-family:"Nanum Gothic Coding",ui-monospace,monospace;max-width:680px;margin:0 auto;display:flex;flex-direction:column}
+#gate{padding:0 20px 32px;overflow-y:auto}
+.top{display:flex;justify-content:space-between;font-size:.7rem;color:var(--mute);padding:14px 0;border-bottom:1px solid var(--line);letter-spacing:.08em}
+.top i{font-style:normal;color:var(--ac)}
+#gate h1{font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:2.2rem;margin:36px 0 6px;letter-spacing:-.03em;line-height:1.15;animation:fl 6s infinite;text-shadow:0 0 14px rgba(128,128,128,.35)}
+#gate h1 em{font-style:normal;color:var(--red)}
+.sub{color:var(--mute);font-size:.85rem;margin:0 0 30px}
+.notice{border:1px solid var(--line);background:var(--card);padding:16px 18px;margin-bottom:34px}
+.notice h2{font-size:.75rem;letter-spacing:.15em;color:var(--ac);margin:0 0 10px;font-weight:400}
+.notice ol{margin:0;padding-left:1.2em;line-height:1.95;font-size:.95rem;font-family:"Gowun Batang","Nanum Myeongjo",serif;letter-spacing:-.01em}
+.notice li{margin-bottom:4px}
+.notice li.x{color:var(--red);font-weight:700}
+.lbl{font-size:.72rem;letter-spacing:.15em;color:var(--mute);margin:0 0 10px}
+.pick{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);padding:18px 2px;cursor:pointer;font:inherit}
+.pick:last-of-type{border-bottom:1px solid var(--line)}
+.pick .c{font-size:.72rem;color:var(--mute);width:3.2em}
+.pick b{font-family:"Nanum Myeongjo",serif;font-size:1.2rem;display:block;margin-bottom:3px}
+.pick span{font-size:.78rem;color:var(--mute)}
+.pick .n{font-size:.72rem;color:var(--ac);white-space:nowrap}
+.pick em{font-style:normal;color:var(--mute);transition:transform .2s}
+.pick:hover b,.pick:focus-visible b{color:var(--ac)}.pick:hover em{transform:translateX(4px);color:var(--ac)}
+.foot{margin-top:28px;font-size:.7rem;color:var(--mute);text-align:center;letter-spacing:.05em}
+#room{display:none;flex-direction:column;height:100%}
+header{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+header b{font-family:"Nanum Myeongjo",serif;font-size:1.1rem}
+#me{display:none}
+#out{background:none;border:1px solid var(--line);color:var(--mute);font:inherit;font-size:.75rem;padding:6px 10px;cursor:pointer}#out:hover{color:var(--ac);border-color:var(--ac)}
+#log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:84%;align-self:flex-start}.m .n{font-size:.7rem;color:var(--mute);margin:0 2px 4px}
+.m .b{font-family:"Noto Sans KR",system-ui,sans-serif;display:inline-block;background:var(--bub);color:var(--ink);border-radius:20px;padding:10px 16px;white-space:pre-wrap;word-break:break-word;font-size:.95rem;line-height:1.55;text-align:left}
+.m.mine{align-self:flex-end;text-align:right}
+.st{color:var(--mute);text-align:center;font-size:.82rem;margin:auto}
+form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+textarea{flex:1;resize:none;font:inherit;font-size:1rem;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);height:44px;box-sizing:border-box}
+textarea:focus{outline:1px solid var(--ac)}
+#s{font:inherit;border:0;padding:0 16px;background:var(--ac);color:var(--bg);cursor:pointer}#s:disabled{opacity:.4}
+</style></head><body>
+<section id="gate">
+<div class="top"><span>심야기록보관소</span><span><span class="dot"></span>현재 접속 <i id="tot">–</i>명</span></div>
+<h1>근무 중 <em>이상</em>을<br>느끼셨습니까?</h1>
+<p class="sub">소속을 선택하면 같은 소속의 낯선 근무자 한 명과 무작위로 연결됩니다. 한 번 만난 상대와는 다시 연결되지 않습니다.</p>
+<div class="notice"><h2>■ 대기실 이용 수칙</h2><ol>
+<li>이곳은 익명의 공간이므로 본인의 개인정보를 밝히지 않으시길 바랍니다.</li>
+<li>욕이나 비난의 말은 자제하시길 바랍니다. 나쁜 아이가 안 되시길 바랍니다.</li>
+<li class="x">수칙을 지키지 않아 생긴 일은 본 관리자가 책임지지 않습니다.</li></ol></div>
+<p class="lbl">소속 선택</p>
+<button class="pick" data-k="daydream"><span class="c">D-01</span><div><b>백일몽주식회사</b><span>현장탐사팀 사내 메신저</span></div><span class="n" id="n-daydream">–</span></button>
+<button class="pick" data-k="disaster"><span class="c">K-02</span><div><b>초자연재난관리국</b><span>요원 전용 무전 채널</span></div><span class="n" id="n-disaster">–</span></button>
+<button class="pick" data-k="nameless"><span class="c">L-03</span><div><b>무명찬란교</b><span>신도들의 모임방</span></div><span class="n" id="n-nameless">–</span></button>
+<p class="foot">본 기록은 비공식 팬 대화방입니다 · 모든 대화는 익명입니다</p>
+</section>
+<section id="room">
+<header><div><b id="rt"></b><span id="me"></span></div><i id="here" hidden></i><button id="out">방 나가기</button></header>
+<div id="log"></div><div id="bar" style="display:none;padding:10px 12px;border-top:1px solid var(--line);text-align:center"><button id="again" style="font:inherit;border:1px solid var(--ac);background:none;color:var(--ink);padding:8px 16px;cursor:pointer">새 상대 찾기</button></div>
+<form id="f"><textarea id="t" maxlength="500" placeholder="보고 내용을 입력하십시오"></textarea><button id="s" disabled>전송</button></form>
+</section>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+// ▼ Firebase 콘솔에서 복사한 설정을 여기에 붙여넣으세요
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyCtgqMAnMy-MGI4i4quhlLmbqIppaUeCRI",
+  authDomain:"chat-e30d8.firebaseapp.com",
+  databaseURL:"https://chat-e30d8-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"chat-e30d8",
+  storageBucket:"chat-e30d8.firebasestorage.app",
+  messagingSenderId:"970203059893",
+  appId:"1:970203059893:web:eb69dcdb087cd81faf10fc"
+};
+const READY=!!FIREBASE_CONFIG.databaseURL;
+const R={daydream:{t:"백일몽주식회사",p:["신입사원","현장탐사팀 사원","야근 중인 주임","연구팀 인턴"]},
+disaster:{t:"초자연재난관리국",p:["현장 요원","대기 요원","코드명 미정 요원","기록 담당관"]},
+nameless:{t:"무명찬란교",p:["익명의 신도","빛을 본 신도","새 신도","촛불 든 신도"]}};
+const $=id=>document.getElementById(id),log=$("log"),rnd=()=>Math.random().toString(36).slice(2,10);
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+let U=ls("u");if(!U){U=rnd();ls("u",U)}
+let met=new Set();try{met=new Set(JSON.parse(ls("met")||"[]"))}catch(e){}
+const addMet=u=>{met.add(u);ls("met",JSON.stringify([...met].slice(-200)))};
+const SID=rnd()+rnd();let fb=null,peers=[],key=null,phase="gate",partner=null,chat=null,pt=0,off=null;
+const P=o=>{if(fb)fb.ref("presence/"+SID).set(Object.assign({k:key||"gate",u:U,st:phase,w:null,c:null,m:[...met].slice(-50)},o)).catch(()=>{})};
+const sys=t=>{const p=document.createElement("p");p.className="st";p.style.margin="8px 0";p.textContent=t;log.append(p);log.scrollTop=log.scrollHeight};
+const st=t=>{log.textContent="";const p=document.createElement("p");p.className="st";p.textContent=t;log.append(p)};
+function add(t,me){const w=document.createElement("div");w.className="m"+(me?" mine":"");const b=document.createElement("div");b.className="b";b.textContent=String(t||"");w.append(b);log.append(w);log.scrollTop=log.scrollHeight}
+if(!READY){$("tot").textContent="–";document.querySelectorAll(".pick").forEach(b=>b.disabled=true);$("gate").querySelector(".sub").textContent="아직 서버 설정이 되지 않았습니다. 관리자는 index.html의 FIREBASE_CONFIG를 채워 주세요."}
+else{firebase.initializeApp(FIREBASE_CONFIG);fb=firebase.database();
+ fb.ref(".info/connected").on("value",s=>{if(s.val()){fb.ref("presence/"+SID).onDisconnect().remove();P({})}});
+ fb.ref("presence").on("value",s=>{peers=Object.values(s.val()||{});count();tick()});setInterval(tick,1500)}
+function count(){const c={daydream:0,disaster:0,nameless:0};peers.forEach(q=>{if(q.k in c)c[q.k]++});
+ $("tot").textContent=Math.max(peers.length,1);for(const k in c)$("n-"+k).textContent=c[k]+"명 접속"}
+const others=()=>peers.filter(q=>q.u&&q.u!==U&&q.k===key);
+function tick(){if(!key||!fb)return;const os=others();
+ if(phase==="chat"){if(!os.some(q=>q.u===partner&&q.c===chat))left();return}
+ if(phase==="prop"){const t=os.find(q=>q.u===partner);
+  if(t&&t.st==="chat"&&t.w===U&&t.c===chat)return start();
+  if(!t||Date.now()-pt>6000||t.st==="chat"||(t.st==="prop"&&t.w!==U)){phase="wait";partner=chat=null;P({})}return}
+ if(phase!=="wait")return;
+ const inv=os.find(q=>q.st==="prop"&&q.w===U&&!met.has(q.u));
+ if(inv){partner=inv.u;chat=inv.c;return start()}
+ const ok=os.filter(q=>q.st==="wait"&&!met.has(q.u)&&!(q.m||[]).includes(U)&&U<q.u).sort((a,b)=>a.u<b.u?-1:1);
+ if(ok.length){partner=ok[0].u;chat=rnd()+rnd();phase="prop";pt=Date.now();P({w:partner,c:chat})}}
+document.querySelectorAll(".pick").forEach(b=>b.onclick=()=>enter(b.dataset.k));
+function enter(k){if(!fb)return;key=k;const r=R[k];
+ $("gate").style.display="none";$("room").style.display="flex";$("rt").textContent=r.t;seek()}
+function seek(){if(off)off();off=null;phase="wait";partner=chat=null;$("s").disabled=true;$("bar").style.display="none";$("f").style.display="flex";
+ st("같은 소속의 새로운 근무자를 찾는 중입니다…");P({});tick()}
+function start(){addMet(partner);phase="chat";P({w:partner,c:chat});log.textContent="";sys("새로운 근무자와 연결되었습니다.");$("s").disabled=false;
+ const ref=fb.ref("chats/"+chat);ref.on("child_added",s=>{const m=s.val()||{};add(m.text,m.u===U)});off=()=>ref.off()}
+function left(){phase="left";$("s").disabled=true;const p=document.createElement("p");p.className="st";p.style.margin="8px 0";p.style.color="var(--red)";p.textContent="상대가 방을 나갔습니다.";log.append(p);log.scrollTop=log.scrollHeight;
+ $("f").style.display="none";$("bar").style.display="block";P({})}
+$("again").onclick=()=>seek();
+$("out").onclick=()=>{if(off)off();off=null;key=null;phase="gate";partner=chat=null;$("room").style.display="none";$("gate").style.display="block";P({})};
+function send(e){e&&e.preventDefault();const t=$("t").value.trim();if(!t||phase!=="chat")return;$("t").value="";
+ fb.ref("chats/"+chat).push({text:t.slice(0,500),u:U,ts:firebase.database.ServerValue.TIMESTAMP}).catch(()=>sys("전송 실패. 다시 시도하십시오."))}
+$("f").addEventListener("submit",send);
+$("t").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
+</script></body></html>
