@@ -41,7 +41,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Nanum Gothic Coding",ui-
 header{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
 header b{font-family:"Nanum Myeongjo",serif;font-size:1.1rem}
 #me{display:none}
-#out{background:none;border:1px solid var(--line);color:var(--mute);font:inherit;font-size:.75rem;padding:6px 10px;cursor:pointer}#out:hover{color:var(--ac);border-color:var(--ac)}
+#out,#bback{background:none;border:1px solid var(--line);color:var(--mute);font:inherit;font-size:.75rem;padding:6px 10px;cursor:pointer}#out:hover{color:var(--ac);border-color:var(--ac)}
 #log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
 .m{max-width:84%;align-self:flex-start}.m .n{font-size:.7rem;color:var(--mute);margin:0 2px 4px}
 .m .b{font-family:"Noto Sans KR",system-ui,sans-serif;display:inline-block;background:var(--bub);color:var(--ink);border-radius:20px;padding:10px 16px;white-space:pre-wrap;word-break:break-word;font-size:.95rem;line-height:1.55;text-align:left}
@@ -50,7 +50,18 @@ header b{font-family:"Nanum Myeongjo",serif;font-size:1.1rem}
 form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
 textarea{flex:1;resize:none;font:inherit;font-size:1rem;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);height:44px;box-sizing:border-box}
 textarea:focus{outline:1px solid var(--ac)}
-#s{font:inherit;border:0;padding:0 16px;background:var(--ac);color:var(--bg);cursor:pointer}#s:disabled{opacity:.4}
+#s,#bs{font:inherit;border:0;padding:0 16px;background:var(--ac);color:var(--bg);cursor:pointer}#s:disabled,#bs:disabled{opacity:.4}
+#typing{height:22px;padding:0 18px;font-size:.78rem;color:var(--mute);visibility:hidden}#typing.on{visibility:visible}
+#bl{flex:1;overflow-y:auto;padding:0 16px}
+.post{border-bottom:1px solid var(--line);padding:14px 2px}.post .meta{font-size:.72rem;color:var(--mute);margin-bottom:6px}
+.post .tx{white-space:pre-wrap;word-break:break-word;font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.6}
+select{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 6px}
+#bf{flex-wrap:wrap}input.ti{font:inherit;font-size:1rem;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-sizing:border-box;flex:1 1 100%}
+#bt{height:64px}.post .tt{font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:1.05rem;margin-bottom:6px}
+.cmb{background:none;border:0;color:var(--mute);font:inherit;font-size:.8rem;padding:8px 0 0;cursor:pointer}
+.cl .c{font-size:.88rem;padding:8px 12px;background:var(--bub);border-radius:12px;margin-top:6px;white-space:pre-wrap;word-break:break-word;font-family:"Noto Sans KR",system-ui,sans-serif}
+.cf{display:flex;gap:6px;margin-top:8px;padding:0;border:0}.cf input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:8px 10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.cf button{font:inherit;border:0;background:var(--ac);color:var(--bg);padding:0 12px;cursor:pointer}
 </style></head><body>
 <section id="gate">
 <div class="top"><span>심야기록보관소</span><span><span class="dot"></span>현재 접속 <i id="tot">–</i>명</span></div>
@@ -64,70 +75,85 @@ textarea:focus{outline:1px solid var(--ac)}
 <button class="pick" data-k="daydream"><span class="c">D-01</span><div><b>백일몽주식회사</b><span>현장탐사팀 사내 메신저</span></div><span class="n" id="n-daydream">–</span></button>
 <button class="pick" data-k="disaster"><span class="c">K-02</span><div><b>초자연재난관리국</b><span>요원 전용 무전 채널</span></div><span class="n" id="n-disaster">–</span></button>
 <button class="pick" data-k="nameless"><span class="c">L-03</span><div><b>무명찬란교</b><span>신도들의 모임방</span></div><span class="n" id="n-nameless">–</span></button>
+<button class="pick" id="toBoard" style="margin-top:18px"><span class="c">B-00</span><div><b>익명 게시판</b><span>소속과 상관없이 누구나 남기는 글</span></div><span class="n">→</span></button>
 <p class="foot">본 기록은 비공식 팬 대화방입니다 · 모든 대화는 익명입니다</p>
+</section>
+<section id="board" style="display:none;flex-direction:column;height:100%">
+<header><div><b>익명 게시판</b></div><button id="bback">돌아가기</button></header>
+<div id="bl"></div>
+<form id="bf"><input class="ti" id="btt" maxlength="60" placeholder="제목 (선택)"><textarea id="bt" maxlength="1000" placeholder="찾는 사람이나 하고 싶은 말을 남기십시오"></textarea><button id="bs">등록</button></form>
 </section>
 <section id="room">
 <header><div><b id="rt"></b><span id="me"></span></div><i id="here" hidden></i><button id="out">방 나가기</button></header>
 <div id="log"></div><div id="bar" style="display:none;padding:10px 12px;border-top:1px solid var(--line);text-align:center"><button id="again" style="font:inherit;border:1px solid var(--ac);background:none;color:var(--ink);padding:8px 16px;cursor:pointer">새 상대 찾기</button></div>
-<form id="f"><textarea id="t" maxlength="500" placeholder="보고 내용을 입력하십시오"></textarea><button id="s" disabled>전송</button></form>
+<div id="typing">상대가 입력 중입니다…</div><form id="f"><textarea id="t" maxlength="500" placeholder="보고 내용을 입력하십시오"></textarea><button id="s" disabled>전송</button></form>
 </section>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-// ▼ Firebase 콘솔에서 복사한 설정을 여기에 붙여넣으세요
-const FIREBASE_CONFIG={
-  apiKey:"AIzaSyCtgqMAnMy-MGI4i4quhlLmbqIppaUeCRI",
-  authDomain:"chat-e30d8.firebaseapp.com",
-  databaseURL:"https://chat-e30d8-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId:"chat-e30d8",
-  storageBucket:"chat-e30d8.firebasestorage.app",
-  messagingSenderId:"970203059893",
-  appId:"1:970203059893:web:eb69dcdb087cd81faf10fc"
-};
-const READY=!!FIREBASE_CONFIG.databaseURL;
-const R={daydream:{t:"백일몽주식회사",p:["신입사원","현장탐사팀 사원","야근 중인 주임","연구팀 인턴"]},
-disaster:{t:"초자연재난관리국",p:["현장 요원","대기 요원","코드명 미정 요원","기록 담당관"]},
-nameless:{t:"무명찬란교",p:["익명의 신도","빛을 본 신도","새 신도","촛불 든 신도"]}};
+// ▼ 배포 후 나온 Cloudflare 주소를 여기에 넣으세요 (예: https://chat-server.내이름.workers.dev)
+const WORKER_URL="https://chat-server.simya-archive-7142.workers.dev";
+const READY=!/YOUR-NAME/.test(WORKER_URL);
+const R={daydream:{t:"백일몽주식회사"},disaster:{t:"초자연재난관리국"},nameless:{t:"무명찬란교"}};
 const $=id=>document.getElementById(id),log=$("log"),rnd=()=>Math.random().toString(36).slice(2,10);
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 let U=ls("u");if(!U){U=rnd();ls("u",U)}
 let met=new Set();try{met=new Set(JSON.parse(ls("met")||"[]"))}catch(e){}
-const addMet=u=>{met.add(u);ls("met",JSON.stringify([...met].slice(-200)))};
-const SID=rnd()+rnd();let fb=null,peers=[],key=null,phase="gate",partner=null,chat=null,pt=0,off=null;
-const P=o=>{if(fb)fb.ref("presence/"+SID).set(Object.assign({k:key||"gate",u:U,st:phase,w:null,c:null,m:[...met].slice(-50)},o)).catch(()=>{})};
+const addMet=u=>{if(!u)return;met.add(u);ls("met",JSON.stringify([...met].slice(-200)))};
+let ws=null,key=null,phase="gate",pingT,retry=0,tyOn=false,tyT,tyHide,boardOpen=false;
+const sendWs=o=>{if(ws&&ws.readyState===1){ws.send(JSON.stringify(o));return true}return false};
 const sys=t=>{const p=document.createElement("p");p.className="st";p.style.margin="8px 0";p.textContent=t;log.append(p);log.scrollTop=log.scrollHeight};
 const st=t=>{log.textContent="";const p=document.createElement("p");p.className="st";p.textContent=t;log.append(p)};
 function add(t,me){const w=document.createElement("div");w.className="m"+(me?" mine":"");const b=document.createElement("div");b.className="b";b.textContent=String(t||"");w.append(b);log.append(w);log.scrollTop=log.scrollHeight}
-if(!READY){$("tot").textContent="–";document.querySelectorAll(".pick").forEach(b=>b.disabled=true);$("gate").querySelector(".sub").textContent="아직 서버 설정이 되지 않았습니다. 관리자는 index.html의 FIREBASE_CONFIG를 채워 주세요."}
-else{firebase.initializeApp(FIREBASE_CONFIG);fb=firebase.database();
- fb.ref(".info/connected").on("value",s=>{if(s.val()){fb.ref("presence/"+SID).onDisconnect().remove();P({})}});
- fb.ref("presence").on("value",s=>{peers=Object.values(s.val()||{});count();tick()});setInterval(tick,1500)}
-function count(){const c={daydream:0,disaster:0,nameless:0};peers.forEach(q=>{if(q.k in c)c[q.k]++});
- $("tot").textContent=Math.max(peers.length,1);for(const k in c)$("n-"+k).textContent=c[k]+"명 접속"}
-const others=()=>peers.filter(q=>q.u&&q.u!==U&&q.k===key);
-function tick(){if(!key||!fb)return;const os=others();
- if(phase==="chat"){if(!os.some(q=>q.u===partner&&q.c===chat))left();return}
- if(phase==="prop"){const t=os.find(q=>q.u===partner);
-  if(t&&t.st==="chat"&&t.w===U&&t.c===chat)return start();
-  if(!t||Date.now()-pt>6000||t.st==="chat"||(t.st==="prop"&&t.w!==U)){phase="wait";partner=chat=null;P({})}return}
- if(phase!=="wait")return;
- const inv=os.find(q=>q.st==="prop"&&q.w===U&&!met.has(q.u));
- if(inv){partner=inv.u;chat=inv.c;return start()}
- const ok=os.filter(q=>q.st==="wait"&&!met.has(q.u)&&!(q.m||[]).includes(U)&&U<q.u).sort((a,b)=>a.u<b.u?-1:1);
- if(ok.length){partner=ok[0].u;chat=rnd()+rnd();phase="prop";pt=Date.now();P({w:partner,c:chat})}}
-document.querySelectorAll(".pick").forEach(b=>b.onclick=()=>enter(b.dataset.k));
-function enter(k){if(!fb)return;key=k;const r=R[k];
- $("gate").style.display="none";$("room").style.display="flex";$("rt").textContent=r.t;seek()}
-function seek(){if(off)off();off=null;phase="wait";partner=chat=null;$("s").disabled=true;$("bar").style.display="none";$("f").style.display="flex";
- st("같은 소속의 새로운 근무자를 찾는 중입니다…");P({});tick()}
-function start(){addMet(partner);phase="chat";P({w:partner,c:chat});log.textContent="";sys("새로운 근무자와 연결되었습니다.");$("s").disabled=false;
- const ref=fb.ref("chats/"+chat);ref.on("child_added",s=>{const m=s.val()||{};add(m.text,m.u===U)});off=()=>ref.off()}
-function left(){phase="left";$("s").disabled=true;const p=document.createElement("p");p.className="st";p.style.margin="8px 0";p.style.color="var(--red)";p.textContent="상대가 방을 나갔습니다.";log.append(p);log.scrollTop=log.scrollHeight;
- $("f").style.display="none";$("bar").style.display="block";P({})}
-$("again").onclick=()=>seek();
-$("out").onclick=()=>{if(off)off();off=null;key=null;phase="gate";partner=chat=null;$("room").style.display="none";$("gate").style.display="block";P({})};
-function send(e){e&&e.preventDefault();const t=$("t").value.trim();if(!t||phase!=="chat")return;$("t").value="";
- fb.ref("chats/"+chat).push({text:t.slice(0,500),u:U,ts:firebase.database.ServerValue.TIMESTAMP}).catch(()=>sys("전송 실패. 다시 시도하십시오."))}
+const typing=on=>{clearTimeout(tyHide);$("typing").classList.toggle("on",on);if(on)tyHide=setTimeout(()=>$("typing").classList.remove("on"),5000)};
+if(!READY){$("tot").textContent="–";document.querySelectorAll(".pick").forEach(b=>b.disabled=true);$(("gate")).querySelector(".sub").textContent="서버 주소가 아직 설정되지 않았습니다. 관리자는 index.html의 WORKER_URL을 채워 주세요."}
+else connect();
+function connect(){ws=new WebSocket(WORKER_URL.replace(/^http/,"ws")+"/ws?uid="+encodeURIComponent(U));
+ ws.onopen=()=>{retry=0;clearInterval(pingT);pingT=setInterval(()=>{if(ws.readyState===1)ws.send("ping")},25000);if(key&&phase==="wait")seekSend()};
+ ws.onmessage=e=>{if(e.data==="pong")return;let m;try{m=JSON.parse(e.data)}catch(x){return}handle(m)};
+ ws.onclose=()=>{clearInterval(pingT);if(phase==="chat")left("연결이 끊겼습니다.");setTimeout(connect,Math.min(1000*++retry,6000))}}
+function handle(m){
+ if(m.t==="counts"){$("tot").textContent=Math.max(m.total,1);for(const k in m.k)$("n-"+k).textContent=m.k[k]+"명 접속"}
+ else if(m.t==="wait"&&phase==="wait")st("같은 소속의 새로운 근무자를 찾는 중입니다…");
+ else if(m.t==="matched"&&phase==="wait"){addMet(m.peer);phase="chat";log.textContent="";sys("새로운 근무자와 연결되었습니다.");$("s").disabled=false;$("t").focus()}
+ else if(m.t==="msg"&&phase==="chat"){typing(false);add(m.text,false)}
+ else if(m.t==="typing"&&phase==="chat")typing(!!m.on);
+ else if(m.t==="peer_left"&&phase==="chat")left("상대가 방을 나갔습니다.");
+ else if(m.t==="board"&&boardOpen)addPost(m.post,true);
+ else if(m.t==="comment"){const o=pmap[m.id];if(o){o.cb.textContent="댓글 "+m.cc+"개";if(o.cl.dataset.l)addC(o.cl,m.c)}}}
+document.querySelectorAll(".pick[data-k]").forEach(b=>b.onclick=()=>enter(b.dataset.k));
+function enter(k){if(!ws||ws.readyState!==1)return;key=k;$("gate").style.display="none";$("room").style.display="flex";$("rt").textContent=R[k].t;seek()}
+function seekSend(){sendWs({t:"find",k:key,met:[...met].slice(-40)})}
+function seek(){phase="wait";typing(false);$("s").disabled=true;$("bar").style.display="none";$("f").style.display="flex";st("같은 소속의 새로운 근무자를 찾는 중입니다…");seekSend()}
+function left(msg){if(phase==="left")return;phase="left";typing(false);$("s").disabled=true;const p=document.createElement("p");p.className="st";p.style.margin="8px 0";p.style.color="var(--red)";p.textContent=msg;log.append(p);log.scrollTop=log.scrollHeight;$("f").style.display="none";$("bar").style.display="block"}
+$("again").onclick=seek;
+$("out").onclick=()=>{sendWs({t:"leave"});key=null;phase="gate";typing(false);$("room").style.display="none";$("gate").style.display="block"};
+function send(e){e&&e.preventDefault();const t=$("t").value.trim();if(!t||phase!=="chat")return;clearTimeout(tyT);if(tyOn){tyOn=false;sendWs({t:"typing",on:false})}
+ if(sendWs({t:"msg",text:t.slice(0,500)})){add(t.slice(0,500),true);$("t").value=""}else sys("전송 실패. 연결을 확인해 주십시오.")}
 $("f").addEventListener("submit",send);
 $("t").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
+$("t").addEventListener("input",()=>{if(phase!=="chat")return;if(!tyOn){tyOn=true;sendWs({t:"typing",on:true})}clearTimeout(tyT);tyT=setTimeout(()=>{tyOn=false;sendWs({t:"typing",on:false})},3000)});
+/* 익명 게시판 */
+const ago=t=>{if(!t)return"방금";const m=(Date.now()-t)/6e4|0;if(m<1)return"방금";if(m<60)return m+"분 전";if(m<1440)return(m/60|0)+"시간 전";const d=new Date(t);return(d.getMonth()+1)+"월 "+d.getDate()+"일"};
+const pmap={};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const addC=(cl,c)=>{cl.append(el("div","c",c.text))};
+function addPost(p,top){const bl=$("bl"),e0=bl.querySelector(".st");if(e0)e0.remove();
+ const d=el("div","post");d.append(el("div","meta",ago(p.ts)));if(p.title)d.append(el("div","tt",p.title));if(p.text)d.append(el("div","tx",p.text));
+ const cb=el("button","cmb","댓글 "+(p.cc||0)+"개");cb.type="button";const cl=el("div","cl");cl.style.display="none";
+ const cf=el("form","cf");cf.style.display="none";const ci=el("input");ci.maxLength=200;ci.placeholder="댓글을 남기십시오";const cs=el("button","","등록");cf.append(ci,cs);
+ let open=false;pmap[p.id]={cb,cl};
+ cb.onclick=async()=>{open=!open;cl.style.display=open?"block":"none";cf.style.display=open?"flex":"none";
+  if(open&&!cl.dataset.l){cl.dataset.l="1";try{const r=await fetch(WORKER_URL+"/board/comments?id="+p.id);const j=await r.json();(j.comments||[]).forEach(c=>addC(cl,c))}catch(x){}}};
+ cf.onsubmit=async ev=>{ev.preventDefault();const t=ci.value.trim();if(!t)return;cs.disabled=true;
+  try{const r=await fetch(WORKER_URL+"/board/comment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:p.id,text:t})});
+   if(r.status===429)alert("잠시 후 다시 등록해 주세요.");else if(!r.ok)throw 0;else ci.value=""}catch(x){alert("등록에 실패했습니다.")}finally{cs.disabled=false}};
+ d.append(cb,cl,cf);top?bl.prepend(d):bl.append(d)}
+function bnote(t){const bl=$("bl");bl.textContent="";const e=document.createElement("p");e.className="st";e.style.marginTop="40px";e.textContent=t;bl.append(e)}
+$("toBoard").onclick=async()=>{if(!READY)return;$("gate").style.display="none";$("board").style.display="flex";boardOpen=true;bnote("불러오는 중…");
+ try{const r=await fetch(WORKER_URL+"/board",{cache:"no-store"});const d=await r.json();$("bl").textContent="";
+  if(!d.posts||!d.posts.length)bnote("아직 남겨진 글이 없습니다.");else d.posts.forEach(p=>addPost(p,false))}catch(e){bnote("게시판을 불러오지 못했습니다.")}};
+$("bback").onclick=()=>{boardOpen=false;$("board").style.display="none";$("gate").style.display="block"};
+$("bf").addEventListener("submit",async e=>{e.preventDefault();const ti=$("btt").value.trim(),t=$("bt").value.trim();if(!ti&&!t)return;$("bs").disabled=true;
+ try{const r=await fetch(WORKER_URL+"/board",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:ti,text:t})});
+  if(r.status===429){alert("잠시 후 다시 등록해 주세요.")}else if(!r.ok)throw 0;else{$("bt").value="";$("btt").value=""}}
+ catch(x){alert("등록에 실패했습니다.")}finally{$("bs").disabled=false}});
 </script></body></html>
