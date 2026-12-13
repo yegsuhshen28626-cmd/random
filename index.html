@@ -62,11 +62,14 @@ select{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(
 .cl .c{font-size:.88rem;padding:8px 12px;background:var(--bub);border-radius:12px;margin-top:6px;white-space:pre-wrap;word-break:break-word;font-family:"Noto Sans KR",system-ui,sans-serif}
 .cf{display:flex;gap:6px;margin-top:8px;padding:0;border:0}.cf input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:8px 10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .cf button{font:inherit;border:0;background:var(--ac);color:var(--bg);padding:0 12px;cursor:pointer}
+.pick:disabled{opacity:.4;cursor:not-allowed}
 </style></head><body>
 <section id="gate">
 <div class="top"><span>심야기록보관소</span><span><span class="dot"></span>현재 접속 <i id="tot">–</i>명</span></div>
 <h1>근무 중 <em>이상</em>을<br>느끼셨습니까?</h1>
 <p class="sub">소속을 선택하면 같은 소속의 낯선 근무자 한 명과 무작위로 연결됩니다. 한 번 만난 상대와는 다시 연결되지 않습니다.</p>
+<div class="notice" id="mnt" style="display:none;border-color:var(--red)"><h2 style="color:var(--red)">■ 공지</h2>
+<p style="margin:0;line-height:1.9;font-size:.95rem;font-family:'Gowun Batang','Nanum Myeongjo',serif">오늘 하루는 쉬어갑니다.<br>개인 사정으로 서버를 운영하기 어려워 하루 쉬어갑니다.<br>내일 다시 열 예정이니 그때 만나요. 이용에 불편을 드려 죄송합니다.</p></div>
 <div class="notice"><h2>■ 대기실 이용 수칙</h2><ol>
 <li>이곳은 익명의 공간이므로 본인의 개인정보를 밝히지 않으시길 바랍니다.</li>
 <li>욕이나 비난의 말은 자제하시길 바랍니다. 나쁜 아이가 안 되시길 바랍니다.</li>
@@ -91,6 +94,7 @@ select{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(
 <script>
 // ▼ 배포 후 나온 Cloudflare 주소를 여기에 넣으세요 (예: https://chat-server.내이름.workers.dev)
 const WORKER_URL="https://chat-server.simya-archive-7142.workers.dev";
+const MAINTENANCE=true; // 다시 열 때는 false 로 바꾸세요
 const READY=!/YOUR-NAME/.test(WORKER_URL);
 const R={daydream:{t:"백일몽주식회사"},disaster:{t:"초자연재난관리국"},nameless:{t:"무명찬란교"}};
 const $=id=>document.getElementById(id),log=$("log"),rnd=()=>Math.random().toString(36).slice(2,10);
@@ -104,12 +108,13 @@ const sys=t=>{const p=document.createElement("p");p.className="st";p.style.margi
 const st=t=>{log.textContent="";const p=document.createElement("p");p.className="st";p.textContent=t;log.append(p)};
 function add(t,me){const w=document.createElement("div");w.className="m"+(me?" mine":"");const b=document.createElement("div");b.className="b";b.textContent=String(t||"");w.append(b);log.append(w);log.scrollTop=log.scrollHeight}
 const typing=on=>{clearTimeout(tyHide);$("typing").classList.toggle("on",on);if(on)tyHide=setTimeout(()=>$("typing").classList.remove("on"),5000)};
-if(!READY){$("tot").textContent="–";document.querySelectorAll(".pick").forEach(b=>b.disabled=true);$(("gate")).querySelector(".sub").textContent="서버 주소가 아직 설정되지 않았습니다. 관리자는 index.html의 WORKER_URL을 채워 주세요."}
+if(MAINTENANCE){$("mnt").style.display="block";$("tot").textContent="–";document.querySelectorAll(".pick").forEach(b=>b.disabled=true)}
+else if(!READY){$("tot").textContent="–";document.querySelectorAll(".pick").forEach(b=>b.disabled=true);$(("gate")).querySelector(".sub").textContent="서버 주소가 아직 설정되지 않았습니다. 관리자는 index.html의 WORKER_URL을 채워 주세요."}
 else connect();
 function connect(){ws=new WebSocket(WORKER_URL.replace(/^http/,"ws")+"/ws?uid="+encodeURIComponent(U));
  ws.onopen=()=>{retry=0;clearInterval(pingT);pingT=setInterval(()=>{if(ws.readyState===1)ws.send("ping")},25000);if(key&&phase==="wait")seekSend()};
  ws.onmessage=e=>{if(e.data==="pong")return;let m;try{m=JSON.parse(e.data)}catch(x){return}handle(m)};
- ws.onclose=()=>{clearInterval(pingT);if(phase==="chat")left("연결이 끊겼습니다.");setTimeout(connect,Math.min(1000*++retry,6000))}}
+ ws.onclose=()=>{clearInterval(pingT);if(phase==="chat")left("연결이 끊겼습니다.");setTimeout(connect,Math.min(2000*2**Math.min(++retry,5),60000))}}
 function handle(m){
  if(m.t==="counts"){$("tot").textContent=Math.max(m.total,1);for(const k in m.k)$("n-"+k).textContent=m.k[k]+"명 접속"}
  else if(m.t==="wait"&&phase==="wait")st("같은 소속의 새로운 근무자를 찾는 중입니다…");
