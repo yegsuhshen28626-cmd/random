@@ -95,6 +95,7 @@ select{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(
 // ▼ 배포 후 나온 Cloudflare 주소를 여기에 넣으세요 (예: https://chat-server.내이름.workers.dev)
 const WORKER_URL="https://chat-server.simya-archive-7142.workers.dev";
 const MAINTENANCE=false; // 다시 열 때는 false 로 바꾸세요
+const BOARD_MAINT=true; // 게시판만 점검할 때 true
 const READY=!/YOUR-NAME/.test(WORKER_URL);
 const R={daydream:{t:"백일몽주식회사"},disaster:{t:"초자연재난관리국"},nameless:{t:"무명찬란교"}};
 const $=id=>document.getElementById(id),log=$("log"),rnd=()=>Math.random().toString(36).slice(2,10);
@@ -111,8 +112,9 @@ const typing=on=>{clearTimeout(tyHide);$("typing").classList.toggle("on",on);if(
 if(MAINTENANCE){$("mnt").style.display="block";$("tot").textContent="–";document.querySelectorAll(".pick").forEach(b=>b.disabled=true)}
 else if(!READY){$("tot").textContent="–";document.querySelectorAll(".pick").forEach(b=>b.disabled=true);$(("gate")).querySelector(".sub").textContent="서버 주소가 아직 설정되지 않았습니다. 관리자는 index.html의 WORKER_URL을 채워 주세요."}
 else connect();
+if(BOARD_MAINT&&!MAINTENANCE){const tb=$("toBoard");tb.disabled=true;tb.querySelector("b").textContent="익명 게시판 (점검 중)";tb.querySelector("div span").textContent="점검 중입니다. 잠시 후 다시 이용해 주세요."}
 function connect(){ws=new WebSocket(WORKER_URL.replace(/^http/,"ws")+"/ws?uid="+encodeURIComponent(U));
- ws.onopen=()=>{retry=0;clearInterval(pingT);pingT=setInterval(()=>{if(ws.readyState===1)ws.send("ping")},25000);if(key&&phase==="wait")seekSend()};
+ ws.onopen=()=>{retry=0;clearInterval(pingT);pingT=setInterval(()=>{if(ws.readyState===1)ws.send("ping")},25000);if(key&&phase==="wait")seekSend();if(boardOpen)sendWs({t:"sub",on:true})};
  ws.onmessage=e=>{if(e.data==="pong")return;let m;try{m=JSON.parse(e.data)}catch(x){return}handle(m)};
  ws.onclose=()=>{clearInterval(pingT);if(phase==="chat")left("연결이 끊겼습니다.");setTimeout(connect,Math.min(2000*2**Math.min(++retry,5),60000))}}
 function handle(m){
@@ -155,16 +157,17 @@ function addPost(p,top){const bl=$("bl"),e0=bl.querySelector(".st");if(e0)e0.rem
 function bnote(t){const bl=$("bl");bl.textContent="";const e=document.createElement("p");e.className="st";e.style.marginTop="40px";e.textContent=t;bl.append(e)}
 let oldest=0;
 async function loadPosts(first){
- const r=await fetch(WORKER_URL+"/board"+(first?"":"?before="+oldest),{cache:"no-store"});const d=await r.json();
+ const r=await fetch(WORKER_URL+"/board"+(first?"":"?before="+oldest));const d=await r.json();
+ if(d&&d.error==="maintenance"){if(first)bnote("게시판 점검 중입니다. 잠시 후 다시 이용해 주세요.");return}
  if(first)$("bl").textContent="";
  const m0=$("more");if(m0)m0.remove();
  if(!d.posts||!d.posts.length){if(first)bnote("아직 남겨진 글이 없습니다.");return}
  d.posts.forEach(p=>{addPost(p,false);oldest=p.id});
  if(d.more){const b=el("button","cmb","이전 글 더 보기");b.id="more";b.type="button";b.style.cssText="display:block;margin:14px auto;padding:10px";
   b.onclick=async()=>{b.disabled=true;try{await loadPosts(false)}catch(e){b.disabled=false}};$("bl").append(b)}}
-$("toBoard").onclick=async()=>{if(!READY||MAINTENANCE)return;$("gate").style.display="none";$("board").style.display="flex";boardOpen=true;bnote("불러오는 중…");
+$("toBoard").onclick=async()=>{if(!READY||MAINTENANCE||BOARD_MAINT)return;$("gate").style.display="none";$("board").style.display="flex";boardOpen=true;sendWs({t:"sub",on:true});bnote("불러오는 중…");
  try{await loadPosts(true)}catch(e){bnote("게시판을 불러오지 못했습니다.")}};
-$("bback").onclick=()=>{boardOpen=false;$("board").style.display="none";$("gate").style.display="block"};
+$("bback").onclick=()=>{boardOpen=false;sendWs({t:"sub",on:false});$("board").style.display="none";$("gate").style.display="block"};
 $("bf").addEventListener("submit",async e=>{e.preventDefault();const ti=$("btt").value.trim(),t=$("bt").value.trim();if(!ti&&!t)return;$("bs").disabled=true;
  try{const r=await fetch(WORKER_URL+"/board",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:ti,text:t})});
   if(r.status===429){alert("잠시 후 다시 등록해 주세요.")}else if(!r.ok)throw 0;else{$("bt").value="";$("btt").value=""}}
