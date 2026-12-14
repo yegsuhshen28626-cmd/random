@@ -95,7 +95,7 @@ select{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(
 // ▼ 배포 후 나온 Cloudflare 주소를 여기에 넣으세요 (예: https://chat-server.내이름.workers.dev)
 const WORKER_URL="https://chat-server.simya-archive-7142.workers.dev";
 const MAINTENANCE=false; // 다시 열 때는 false 로 바꾸세요
-const BOARD_MAINT=true; // 게시판만 점검할 때 true
+const BOARD_MAINT=false; // 게시판만 점검할 때 true
 const READY=!/YOUR-NAME/.test(WORKER_URL);
 const R={daydream:{t:"백일몽주식회사"},disaster:{t:"초자연재난관리국"},nameless:{t:"무명찬란교"}};
 const $=id=>document.getElementById(id),log=$("log"),rnd=()=>Math.random().toString(36).slice(2,10);
