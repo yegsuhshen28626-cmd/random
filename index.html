@@ -151,8 +151,14 @@ function addPost(p,top){const bl=$("bl"),e0=bl.querySelector(".st");if(e0)e0.rem
  d.append(cb,cl,cf);top?bl.prepend(d):bl.append(d)}
 function bnote(t){const bl=$("bl");bl.textContent="";const e=document.createElement("p");e.className="st";e.style.marginTop="40px";e.textContent=t;bl.append(e)}
 $("toBoard").onclick=async()=>{if(!READY)return;$("gate").style.display="none";$("board").style.display="flex";boardOpen=true;bnote("불러오는 중…");
- try{const r=await fetch(WORKER_URL+"/board",{cache:"no-store"});const d=await r.json();$("bl").textContent="";
-  if(!d.posts||!d.posts.length)bnote("아직 남겨진 글이 없습니다.");else d.posts.forEach(p=>addPost(p,false))}catch(e){bnote("게시판을 불러오지 못했습니다.")}};
+ try{$("bl").textContent="";let oldest=0,count=0;
+  for(let g=0;g<200;g++){const r=await fetch(WORKER_URL+"/board"+(oldest?"?before="+oldest:""),{cache:"no-store"});const d=await r.json();
+   if(!d.posts||!d.posts.length)break;
+   d.posts.forEach(p=>{addPost(p,false);count++});
+   oldest=d.posts[d.posts.length-1].id;
+   if(!d.more)break}
+  if(!count)bnote("아직 남겨진 글이 없습니다.")}
+ catch(e){bnote("게시판을 불러오지 못했습니다.")}};
 $("bback").onclick=()=>{boardOpen=false;$("board").style.display="none";$("gate").style.display="block"};
 $("bf").addEventListener("submit",async e=>{e.preventDefault();const ti=$("btt").value.trim(),t=$("bt").value.trim();if(!ti&&!t)return;$("bs").disabled=true;
  try{const r=await fetch(WORKER_URL+"/board",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:ti,text:t})});
